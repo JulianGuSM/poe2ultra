@@ -33,11 +33,11 @@ poe2ultra 是一款 Chrome 扩展，用于阅读 [Mobalytics](https://mobalytics
 
 ## 在 Microsoft Edge 中安装
 
-Chrome 版本也可以在 Edge 中运行。要在本机安装：
+Chrome 版本也可以在 Edge 中运行。要在本机安装 Release 安装包：
 
-1. 运行 `npm run build`，或从 [GitHub 最新版本](https://github.com/JulianGuSM/poe2ultra/releases/latest)下载并解压 Chrome 安装包。
+1. 从 GitHub Release 下载并解压 [`poe2ultra-2.0.2-chrome.zip`](https://github.com/JulianGuSM/poe2ultra/releases/download/v2.0.2/poe2ultra-2.0.2-chrome.zip)。
 2. 打开 `edge://extensions`，启用**开发人员模式**。
-3. 点击**加载解压缩的扩展**，选择 `.output/chrome-mv3` 文件夹（或解压后直接包含 `manifest.json` 的文件夹）。
+3. 点击**加载解压缩的扩展**，选择解压后直接包含 `manifest.json` 的文件夹。
 4. 打开或刷新 Mobalytics 上的《流放之路 2》攻略页面。
 
 更新时，将新文件覆盖到同一文件夹，然后在扩展卡片上点击**重新加载**，即可保留本地设置和译文缓存。

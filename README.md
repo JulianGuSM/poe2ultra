@@ -33,11 +33,11 @@ When updating, replace the files in the existing extension folder and click **Re
 
 ## Install in Microsoft Edge
 
-The Chrome build also works in Edge. To install it locally:
+The Chrome build also works in Edge. To install the release package locally:
 
-1. Run `npm run build`, or download and unzip the Chrome package from the [latest GitHub release](https://github.com/JulianGuSM/poe2ultra/releases/latest).
+1. Download and unzip [`poe2ultra-2.0.2-chrome.zip`](https://github.com/JulianGuSM/poe2ultra/releases/download/v2.0.2/poe2ultra-2.0.2-chrome.zip) from the GitHub release.
 2. Open `edge://extensions` and turn on **Developer mode**.
-3. Choose **Load unpacked** and select the `.output/chrome-mv3` folder (or the extracted folder that directly contains `manifest.json`).
+3. Choose **Load unpacked** and select the extracted folder that directly contains `manifest.json`.
 4. Open or refresh a Mobalytics Path of Exile 2 guide.
 
 When updating, replace the files in the same folder and click **Reload** on the extension card to keep its local settings and translation cache.
