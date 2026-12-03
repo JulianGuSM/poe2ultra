@@ -2,6 +2,8 @@
 
 [English](README.md) · **简体中文**
 
+[![Chrome 网上应用店](https://img.shields.io/chrome-web-store/v/holjmamciiokcpdojmiaaamfiepelidm?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/poe2ultra/holjmamciiokcpdojmiaaamfiepelidm)
+
 poe2ultra 是一款 Chrome 扩展，用于阅读 [Mobalytics](https://mobalytics.gg/poe-2) 上的《流放之路 2》构筑攻略。它将攻略整理为多个阅读面板，并可把攻略内容翻译成简体中文和繁体中文。
 
 ## 功能
@@ -16,6 +18,8 @@ poe2ultra 是一款 Chrome 扩展，用于阅读 [Mobalytics](https://mobalytics
 
 ## 从 GitHub Releases 安装
 
+也可以直接从 [Chrome 网上应用店安装 poe2ultra](https://chromewebstore.google.com/detail/poe2ultra/holjmamciiokcpdojmiaaamfiepelidm)。
+
 从[最新版本](https://github.com/JulianGuSM/poe2ultra/releases/latest)下载 Chrome ZIP 安装包。
 
 手动安装：
@@ -26,6 +30,17 @@ poe2ultra 是一款 Chrome 扩展，用于阅读 [Mobalytics](https://mobalytics
 4. 打开或刷新 Mobalytics 上的《流放之路 2》攻略页面。
 
 更新时，将新文件覆盖到原扩展目录，然后在扩展卡片上点击**重新加载**。保留原目录和扩展条目可继续使用本地设置与译文缓存。请避免同时启用另一个也会接管同一攻略页面的扩展。
+
+## 在 Microsoft Edge 中安装
+
+Chrome 版本也可以在 Edge 中运行。要在本机安装：
+
+1. 运行 `npm run build`，或从 [GitHub 最新版本](https://github.com/JulianGuSM/poe2ultra/releases/latest)下载并解压 Chrome 安装包。
+2. 打开 `edge://extensions`，启用**开发人员模式**。
+3. 点击**加载解压缩的扩展**，选择 `.output/chrome-mv3` 文件夹（或解压后直接包含 `manifest.json` 的文件夹）。
+4. 打开或刷新 Mobalytics 上的《流放之路 2》攻略页面。
+
+更新时，将新文件覆盖到同一文件夹，然后在扩展卡片上点击**重新加载**，即可保留本地设置和译文缓存。
 
 ## 配置翻译
 

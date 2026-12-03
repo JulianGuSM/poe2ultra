@@ -2,6 +2,8 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/holjmamciiokcpdojmiaaamfiepelidm?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/poe2ultra/holjmamciiokcpdojmiaaamfiepelidm)
+
 poe2ultra is a Chrome extension for reading Path of Exile 2 build guides on [Mobalytics](https://mobalytics.gg/poe-2). It organizes guide content into focused panels and can translate guide text into Simplified and Traditional Chinese.
 
 ## Features
@@ -16,6 +18,8 @@ poe2ultra is a Chrome extension for reading Path of Exile 2 build guides on [Mob
 
 ## Install from GitHub Releases
 
+You can also [install poe2ultra from the Chrome Web Store](https://chromewebstore.google.com/detail/poe2ultra/holjmamciiokcpdojmiaaamfiepelidm).
+
 Download the Chrome ZIP from the [latest release](https://github.com/JulianGuSM/poe2ultra/releases/latest).
 
 To install the extension manually:
@@ -26,6 +30,17 @@ To install the extension manually:
 4. Open or refresh a Mobalytics Path of Exile 2 guide.
 
 When updating, replace the files in the existing extension folder and click **Reload** on its card. Keeping the same folder and extension entry preserves local settings and translation cache. Avoid running another extension that also takes over the same guide page.
+
+## Install in Microsoft Edge
+
+The Chrome build also works in Edge. To install it locally:
+
+1. Run `npm run build`, or download and unzip the Chrome package from the [latest GitHub release](https://github.com/JulianGuSM/poe2ultra/releases/latest).
+2. Open `edge://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the `.output/chrome-mv3` folder (or the extracted folder that directly contains `manifest.json`).
+4. Open or refresh a Mobalytics Path of Exile 2 guide.
+
+When updating, replace the files in the same folder and click **Reload** on the extension card to keep its local settings and translation cache.
 
 ## Configure translation
 
