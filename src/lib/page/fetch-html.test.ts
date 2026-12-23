@@ -21,19 +21,23 @@ describe('createHtmlFetcher', () => {
 
   // A visitor whose first ever request to the site comes from the guide is turned away by the site's bot
   // protection until the site itself has warmed up in this browser.
-  it('waits and asks again when the site turns the request away', async () => {
+  it('stops after the signed-in retry is also refused', async () => {
     const fetch = responses(403, 403, 200);
 
-    expect(await fetcher(fetch)(URL)).toBe('<html>build</html>');
-    expect(fetch).toHaveBeenCalledTimes(3);
-    expect(sleep).toHaveBeenCalled();
+    await expect(fetcher(fetch)(URL)).rejects.toThrow('HTTP 403');
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenNthCalledWith(1, URL, { credentials: 'omit' });
+    expect(fetch).toHaveBeenNthCalledWith(2, URL, { credentials: 'include' });
+    expect(sleep).toHaveBeenCalledTimes(1);
   });
 
-  it("uses the visitor's own session for the last attempt, since the page itself got through with it", async () => {
+  it('uses the visitor session after the first attempt', async () => {
     const fetch = responses(403, 403, 403, 200);
 
-    expect(await fetcher(fetch, { attempts: 4 })(URL)).toBe('<html>build</html>');
-    expect(fetch).toHaveBeenLastCalledWith(URL, { credentials: 'include' });
+    await expect(fetcher(fetch, { attempts: 4 })(URL)).rejects.toThrow('HTTP 403');
+    expect(fetch).toHaveBeenNthCalledWith(1, URL, { credentials: 'omit' });
+    expect(fetch).toHaveBeenNthCalledWith(2, URL, { credentials: 'include' });
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   // A request that never answers would leave the guide on "Loading build…" for good.

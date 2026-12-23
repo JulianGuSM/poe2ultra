@@ -37,8 +37,8 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
  * carries no build data; the signed-out page has it all in `__PRELOADED_STATE__`.
  *
  * The site sits behind bot protection that turns away a visitor it has not seen before, so a first visit can be
- * refused a few times before it goes through: the fetch waits and asks again, and spends its last attempt on the
- * visitor's own session, which the page itself was loaded with.
+ * refused a few times before it goes through: the first fetch asks as a signed-out visitor for build data, then
+ * retries with the visitor's own session, which the page itself was loaded with.
  */
 export function createHtmlFetcher(fetchImpl: typeof fetch = (input, init) => fetch(input, init), options: HtmlFetcherOptions = {}): HtmlFetcher {
   const { attempts = 8, sleep = wait, delayMs = (waited) => 700 * 2 ** waited, attemptMs = 15_000, timer = wait, onAttempt } = options;
@@ -55,7 +55,7 @@ export function createHtmlFetcher(fetchImpl: typeof fetch = (input, init) => fet
         onProgress?.({ attempt, attempts });
         await sleep(delayMs(attempt - 2));
       }
-      const credentials = attempt === attempts && attempts > 1 ? 'include' : 'omit';
+      const credentials = attempt === 1 ? 'omit' : 'include';
       const started = Date.now();
       try {
         const response = await Promise.race([
@@ -74,6 +74,8 @@ export function createHtmlFetcher(fetchImpl: typeof fetch = (input, init) => fet
         await recordAttempt(log);
         if (response.ok) return body;
         failure = new Error(`HTTP ${response.status}`);
+        // A 403 needs a normal page visit to pass site protection; repeated background fetches do not help.
+        if (response.status === 403 && attempt >= 2) break;
       } catch (error) {
         failure = error;
         await recordAttempt({ at: new Date().toISOString(), attempt, credentials, elapsedMs: Date.now() - started,

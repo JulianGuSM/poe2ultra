@@ -54,6 +54,10 @@ describe('createPageController', () => {
     expect(setup().controller.getState()).toEqual({ active: false, mode: 'extension' });
   });
 
+  it('can start in original mode so opening a build does not cover the site', () => {
+    expect(setup('original').controller.getState()).toEqual({ active: false, mode: 'original' });
+  });
+
   it('ignores pages that are not builds', () => {
     const { controller, load } = setup();
 

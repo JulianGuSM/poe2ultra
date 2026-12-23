@@ -50,7 +50,7 @@ export function createBuildLoader({
         const reason = error instanceof Error ? error.message : String(error);
         // The site's bot protection turns away a browser it has not seen before; browsing the site clears that.
         if (reason.includes('403')) {
-          return { ok: false, message: `The site wouldn't answer the guide yet (${reason}). Open the original page, then try again.` };
+          return { ok: false, message: `The site refused the guide request (${reason}). Reload the page so the guide can read its build data.` };
         }
         return { ok: false, message: `Couldn't load the build page (${reason}). Check your connection and try again.` };
       }

@@ -6,7 +6,7 @@ import { BuildView } from '@/ui/build/BuildView';
 export interface AppProps {
   state: PageState;
   onModeChange: (mode: PageMode) => void;
-  onRetry: () => void;
+  onReload: () => void;
   headerCollapsed: boolean;
   onHeaderCollapsedChange: (collapsed: boolean) => void;
   /** Tab to open for this build when the address names none; the overview for a build not read yet. */
@@ -20,7 +20,7 @@ export interface AppProps {
 export function App({
   state,
   onModeChange,
-  onRetry,
+  onReload,
   headerCollapsed,
   onHeaderCollapsedChange,
   lastTab,
@@ -78,11 +78,8 @@ export function App({
             <p class="notice__title">Couldn't show this build</p>
             <p class="notice__text">{state.message}</p>
             <div class="notice__actions">
-              <button type="button" class="button button--accent" onClick={onRetry}>
-                Try again
-              </button>
-              <button type="button" class="button" onClick={() => onModeChange('original')}>
-                Open original page
+              <button type="button" class="button button--accent" onClick={onReload}>
+                Reload original page
               </button>
             </div>
           </div>
@@ -162,7 +159,7 @@ export function ConnectedApp({
     <App
       state={state}
       onModeChange={controller.setMode}
-      onRetry={controller.retry}
+      onReload={() => window.location.reload()}
       headerCollapsed={headerCollapsed}
       onHeaderCollapsedChange={changeHeaderCollapsed}
       lastTab={buildSlug ? lastTabs[buildSlug] : undefined}

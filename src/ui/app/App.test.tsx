@@ -13,11 +13,11 @@ const base = { active: true as const, url: URL_A, slug: 'build-a' };
 
 function renderApp(state: PageState) {
   const onModeChange = vi.fn();
-  const onRetry = vi.fn();
+  const onReload = vi.fn();
   const view = render(
-    <App state={state} onModeChange={onModeChange} onRetry={onRetry} headerCollapsed={false} onHeaderCollapsedChange={vi.fn()} />,
+    <App state={state} onModeChange={onModeChange} onReload={onReload} headerCollapsed={false} onHeaderCollapsedChange={vi.fn()} />,
   );
-  return { ...view, onModeChange, onRetry };
+  return { ...view, onModeChange, onReload };
 }
 
 describe('App', () => {
@@ -54,23 +54,15 @@ describe('App', () => {
     expect(onModeChange).toHaveBeenCalledWith('original');
   });
 
-  it('explains a failure and leads back to the original page', () => {
-    const { onModeChange } = renderApp({ ...base, mode: 'extension', status: 'error', message: "Couldn't read the build (no-state-script)" });
+  it('explains a failure and can reload the original page', () => {
+    const { onReload } = renderApp({ ...base, mode: 'extension', status: 'error', message: "Couldn't read the build (no-state-script)" });
 
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain("Couldn't show this build");
     expect(alert.textContent).toContain("Couldn't read the build (no-state-script)");
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open original page' }));
-    expect(onModeChange).toHaveBeenCalledWith('original');
-  });
-
-  it('lets the user try loading a failed build again', () => {
-    const { onRetry } = renderApp({ ...base, mode: 'extension', status: 'error', message: 'HTTP 503' });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-
-    expect(onRetry).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Reload original page' }));
+    expect(onReload).toHaveBeenCalledOnce();
   });
 
   it('shows the loaded build with its tabs, opening the tab from the location hash', () => {
@@ -173,20 +165,6 @@ describe('ConnectedApp', () => {
     act(() => controller.handleUrl('https://mobalytics.gg/poe-2/builds/build-b'));
 
     expect((await screen.findByRole('tab', { name: 'Overview' })).getAttribute('aria-selected')).toBe('true');
-  });
-
-  it('retries a failed build through the controller', async () => {
-    let attempts = 0;
-    const controller = createPageController({
-      load: async () => (++attempts === 1 ? { ok: false, message: 'HTTP 503' } : { ok: true, build: BUILD }),
-      initialMode: 'extension',
-    });
-    render(<ConnectedApp controller={controller} initialHeaderCollapsed={false} onHeaderCollapsedChange={vi.fn()} />);
-
-    act(() => controller.handleUrl(URL_A));
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-
-    expect(await screen.findByRole('heading', { name: TITLE })).toBeTruthy();
   });
 
   it('keeps At a Glance collapsed across builds and reports the preference', async () => {

@@ -10,7 +10,7 @@ export interface TranslationStore {
   annotate?(key: string, source: string): Promise<void>;
   annotateMany?(entries: [string, string][]): Promise<void>;
 }
-export interface Progress { records: Records; completed: number; total: number; cached: number }
+export interface Progress { records: Records; completed: number; total: number; cached: number; incremental?: boolean }
 export interface BatchFailure { batch: number; batches: number; message: string }
 export interface RunSummary { failedBatches: number; failures: BatchFailure[] }
 export async function digest(text: string): Promise<string> {
@@ -161,7 +161,8 @@ export class TranslationEngine {
           }
           Object.assign(state.records, latest.records);
           state.completed = Object.keys(state.records).length;
-          onProgress({ ...state, records: { ...state.records } });
+          // Only send this batch across the extension boundary; the page already has prior records.
+          onProgress({ ...state, records: { ...latest.records }, incremental: true });
           await trace?.finish('success');
         } catch (error) {
           await trace?.finish(signal.aborted ? 'cancelled' : 'error', error);

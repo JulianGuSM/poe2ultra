@@ -1,4 +1,5 @@
-import { isBuildPageUrl } from '@/lib/build-url';
+import { getBuildSlug, isBuildPageUrl } from '@/lib/build-url';
+import { extractBuildDocument } from '@/lib/data/preloaded-state';
 import { indexedDbCandidates } from '@/lib/data/page-idb';
 import { readStaticData } from '@/lib/data/static-data';
 import { summarizeBuild } from '@/lib/dev/build-summary';
@@ -10,13 +11,14 @@ import { createBuildLoader } from '@/lib/page/build-loader';
 import { createHtmlFetcher } from '@/lib/page/fetch-html';
 import { pageFetch } from '@/lib/page/page-fetch';
 import { createPageController, isOverlayVisible } from '@/lib/page/controller';
-import { headerCollapsedItem, lastTabsItem, lastVariantsItem, pageModeItem, rememberPerBuild } from '@/lib/page/preferences';
+import { headerCollapsedItem, lastTabsItem, lastVariantsItem, rememberPerBuild } from '@/lib/page/preferences';
 import { guardFocus } from '@/lib/page/focus-guard';
 import { setPageLocked } from '@/lib/page/page-lock';
 import { mountApp } from '@/ui/app/mount';
 import { browser } from 'wxt/browser';
 
 const MARKER_ATTRIBUTE = 'data-poe2-build-guide';
+const OPEN_GUIDE_AFTER_RELOAD_KEY = 'poe2ultra.open-guide-after-reload';
 
 // Build pages are asked for as the page itself: in Firefox a content script's own fetch goes as the extension.
 const fetchHtml = createHtmlFetcher(pageFetch(), {
@@ -31,14 +33,14 @@ export default defineContentScript({
   runAt: 'document_idle',
   async main(ctx) {
     let invalidated = false;
+    const initialSlug = getBuildSlug(location.href);
+    const initialMode = consumeOpenGuideRequest(initialSlug) ? 'extension' : 'original';
     ctx.onInvalidated(() => {
       invalidated = true;
       setPageLocked(document, false);
       document.documentElement.removeAttribute(MARKER_ATTRIBUTE);
     });
 
-    const initialMode = await readPreference(pageModeItem, 'extension');
-    if (invalidated) return;
     const load = createBuildLoader({
       initialUrl: location.href,
       initialDocument: document,
@@ -48,7 +50,12 @@ export default defineContentScript({
     const controller = createPageController({
       load,
       initialMode,
-      onModeChange: (mode) => { if (!invalidated) writePreference(pageModeItem, mode); },
+      onModeChange: (mode) => {
+        if (invalidated || mode !== 'extension') return;
+        const routeChangedSinceDocumentLoad = getBuildSlug(location.href) !== initialSlug;
+        const documentHasBuild = extractBuildDocument(document).ok;
+        if (routeChangedSinceDocumentLoad || !documentHasBuild) reloadAndOpenGuide(getBuildSlug(location.href));
+      },
     });
 
     controller.subscribe((state) => {
@@ -122,6 +129,25 @@ export default defineContentScript({
     }
   },
 });
+
+function consumeOpenGuideRequest(buildSlug: string | null): boolean {
+  try {
+    const shouldOpen = buildSlug !== null && sessionStorage.getItem(OPEN_GUIDE_AFTER_RELOAD_KEY) === buildSlug;
+    sessionStorage.removeItem(OPEN_GUIDE_AFTER_RELOAD_KEY);
+    return shouldOpen;
+  } catch {
+    return false;
+  }
+}
+
+function reloadAndOpenGuide(buildSlug: string | null): void {
+  if (!buildSlug) return;
+  try {
+    sessionStorage.setItem(OPEN_GUIDE_AFTER_RELOAD_KEY, buildSlug);
+  } finally {
+    location.reload();
+  }
+}
 
 async function readPreference<T>(item: { getValue: () => Promise<T> }, fallback: T): Promise<T> {
   try {

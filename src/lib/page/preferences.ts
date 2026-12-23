@@ -1,9 +1,5 @@
 import { storage } from 'wxt/utils/storage';
 import type { RememberedVariant, TabId } from '@/lib/ui/route';
-import type { PageMode } from './controller';
-
-/** Whether the user last chose the extension UI or the original site. */
-export const pageModeItem = storage.defineItem<PageMode>('local:pageMode', { fallback: 'extension' });
 
 /** Whether the build header is collapsed to leave more room for the build itself. */
 export const headerCollapsedItem = storage.defineItem<boolean>('local:headerCollapsed', { fallback: false });

@@ -21,6 +21,7 @@ export const useDisplayLocale = () => useContext(TranslationContext).locale;
 export function TranslationProvider({ records, segments = [], locale, busy = false, onRetranslate, retryingKeys, retranslateMode = false, children }: {
   records: Records; segments?: Segment[]; locale: Locale; busy?: boolean; onRetranslate?: (keys: string[]) => void; retryingKeys?: string[]; retranslateMode?: boolean; children: ComponentChildren;
 }) {
+  const segmentByKey = useMemo(() => new Map(segments.map(segment => [JSON.stringify(segment), segment])), [segments]);
   const value = useMemo(() => {
     const texts = new Map<string, string>();
     const entityTranslations = new Map<string, string>();
@@ -28,7 +29,8 @@ export function TranslationProvider({ records, segments = [], locale, busy = fal
     const keys = new Map<string, string>();
     for (const segment of segments) keys.set(segment.texts.join(''), JSON.stringify(segment));
     if (locale !== 'en') for (const [key, record] of Object.entries(records)) {
-      const source = JSON.parse(key) as Segment;
+      const source = segmentByKey.get(key);
+      if (!source) continue;
       const translated = record[locale]?.join('');
       if (translated?.trim()) {
         const text = source.texts.join('');
@@ -46,7 +48,7 @@ export function TranslationProvider({ records, segments = [], locale, busy = fal
       }
     }
     return { locale, texts, entityTranslations, widgetTranslations, keys, busy, onRetranslate, retryingKeys, retranslateMode };
-  }, [records, segments, locale, busy, onRetranslate, retryingKeys, retranslateMode]);
+  }, [records, segments, segmentByKey, locale, busy, onRetranslate, retryingKeys, retranslateMode]);
 
   useLayoutEffect(() => {
     if (!retranslateMode) return;

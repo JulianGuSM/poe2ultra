@@ -8,6 +8,7 @@ import type { Activity } from '@/lib/translation/activity';
 import type { GuideCostSummary } from '@/lib/translation/cache';
 
 const LOCALE_KEY = 'poe2ultra.translation.locale';
+const progressBucket = (completed: number, total: number) => total ? Math.floor(completed / total * 8) : 0;
 interface CostStatus { text: string; requests: number; priced: number }
 export interface RetranslationNotice { id: number; kind: 'success' | 'warning' | 'error'; text: string }
 export function useTranslation(source: Build) {
@@ -29,6 +30,8 @@ export function useTranslation(source: Build) {
   const [retranslateMode, setRetranslateMode] = useState(false);
   const [timing, setTiming] = useState({ elapsed: 0, stageElapsed: 0 });
   const started = useRef(0), stageStarted = useRef(0), stageKey = useRef('');
+  const pendingRecords = useRef<Records>({});
+  const publishedProgressBucket = useRef(0);
   const retranslation = useRef({ active: false, count: 0 });
   const send = useRef<(type: string, keys?: string | string[]) => void>(() => {});
 
@@ -47,6 +50,8 @@ export function useTranslation(source: Build) {
     let queuedRetranslation: string[] | null = null;
     setInitialCacheRead(true);
     setState({ records: {}, total: plan.segments.length, completed: 0, cached: 0 });
+    pendingRecords.current = {};
+    publishedProgressBucket.current = 0;
     setCacheReadProgress({ checked: 0, total: plan.segments.length });
     setError(''); setWarning(''); setBusy(false); setChecking(true); setRetranslationNotice(null); retranslation.current = { active: false, count: 0 };
     setActivity(null); setTiming({ elapsed: 0, stageElapsed: 0 }); setCost(null); setGuideCost(null); setAttempted(false); setRetryingKeys([]); setRetranslateMode(false);
@@ -57,7 +62,23 @@ export function useTranslation(source: Build) {
       next.onMessage.addListener(message => {
         if (disposed) return;
         if (message.type === 'progress') {
-          setState(message);
+          if (!message.incremental) {
+            pendingRecords.current = {};
+            publishedProgressBucket.current = progressBucket(message.completed, message.total);
+            setState(message);
+          } else {
+            Object.assign(pendingRecords.current, message.records);
+            const bucket = progressBucket(message.completed, message.total);
+            const publish = bucket !== publishedProgressBucket.current || message.completed === message.total;
+            if (publish) {
+              publishedProgressBucket.current = bucket;
+              const additions = pendingRecords.current;
+              pendingRecords.current = {};
+              setState(previous => ({ ...message, records: { ...previous.records, ...additions } }));
+            } else {
+              setState(previous => ({ ...previous, completed: message.completed, total: message.total, cached: message.cached }));
+            }
+          }
           if (inspecting) setInitialCacheRead(false);
         }
         if (message.type === 'inspect-progress') setCacheReadProgress({ checked: message.checked, total: message.total });
@@ -74,6 +95,11 @@ export function useTranslation(source: Build) {
         if (message.type === 'guide-cost') setGuideCost(message.summary);
         if (message.type === 'batch-error' && !retranslation.current.active) setWarning(`第 ${message.batch} / ${message.batches} 批输出无效，正在继续处理后续批次。`);
         if (['done', 'partial', 'error', 'cancelled'].includes(message.type)) {
+          if (Object.keys(pendingRecords.current).length) {
+            const additions = pendingRecords.current;
+            pendingRecords.current = {};
+            setState(previous => ({ ...previous, records: { ...previous.records, ...additions } }));
+          }
           if (inspecting) setInitialCacheRead(false);
           if (message.type === 'done' && inspecting && queuedRetranslation) {
             inspecting = false; setChecking(false);

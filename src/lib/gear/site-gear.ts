@@ -165,7 +165,7 @@ export function embedSiteGear({
       if (anchor.href !== target) anchor.href = target;
     }
     const radioGroup = section.querySelector<HTMLElement>('[role="radiogroup"]');
-    const boardElement = links.length ? commonAncestor(links) : null;
+    const boardElement = findEquipmentBoard(section, links);
     const radios = [...section.querySelectorAll<HTMLElement>('[role="radio"]')];
     const controlsElement = radioGroup ?? (radios.length ? commonAncestor(radios) : null);
     if (!boardElement) {
@@ -316,6 +316,13 @@ function findEquipmentSection(doc: Document): WidgetSection | null {
     }
   }
   return null;
+}
+
+/** Locates the equipment grid using trade links or, on newer site markup, item images. */
+export function findEquipmentBoard(section: HTMLElement, tradeLinks?: HTMLElement[]): HTMLElement | null {
+  const links = tradeLinks ?? [...section.querySelectorAll<HTMLElement>('a[href*="trade2/search"]')];
+  const items = links.length ? links : [...section.querySelectorAll<HTMLElement>('img[alt="item"]')];
+  return commonAncestor(items);
 }
 
 function commonAncestor(links: HTMLElement[]): HTMLElement | null {
